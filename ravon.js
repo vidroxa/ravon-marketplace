@@ -28,9 +28,9 @@
       en: "You are signed in as a buyer. The catalog, cart and orders will appear in the next stages."
     },
     note_seller: {
-      ru: "Вы вошли как продавец. После проверки администратором вы сможете создать магазин и добавлять товары. Эти разделы появятся на следующих этапах.",
-      tg: "Шумо ҳамчун фурӯшанда ворид шудед. Баъд аз санҷиши администратор шумо метавонед мағоза созед ва мол илова кунед. Ин бахшҳо дар марҳилаҳои оянда пайдо мешаванд.",
-      en: "You are signed in as a seller. After administrator approval you will be able to create a store and add products. These sections will appear in the next stages."
+      ru: "Вы вошли как продавец. Заполните данные магазина ниже. После одобрения администратором вы сможете добавлять товары.",
+      tg: "Шумо ҳамчун фурӯшанда ворид шудед. Маълумоти мағозаро дар поён пур кунед. Баъд аз тасдиқи администратор шумо метавонед мол илова кунед.",
+      en: "You are signed in as a seller. Fill in your store details below. After administrator approval you will be able to add products."
     },
     note_courier: {
       ru: "Вы вошли как курьер. После одобрения администратором вы сможете принимать заказы и видеть маршрут на карте. Эти разделы появятся на следующих этапах.",
@@ -38,9 +38,9 @@
       en: "You are signed in as a courier. After administrator approval you will be able to accept orders and see the route on the map. These sections will appear in the next stages."
     },
     note_admin: {
-      ru: "Вы вошли как администратор RAVON. Управление заявками, заказами и платежами появится на следующих этапах.",
-      tg: "Шумо ҳамчун администратори RAVON ворид шудед. Идоракунии дархостҳо, фармоишҳо ва пардохтҳо дар марҳилаҳои оянда пайдо мешавад.",
-      en: "You are signed in as a RAVON administrator. Management of applications, orders and payments will appear in the next stages."
+      ru: "Вы вошли как администратор RAVON. Ниже заявки магазинов на проверку.",
+      tg: "Шумо ҳамчун администратори RAVON ворид шудед. Дар поён дархостҳои мағозаҳо барои санҷиш мебошанд.",
+      en: "You are signed in as a RAVON administrator. Below are store applications waiting for review."
     },
 
     tab_login: { ru: "Вход", tg: "Ворид шудан", en: "Sign in" },
@@ -192,6 +192,7 @@
     '<div class="stat"><b id="cAdmins">0</b><span data-i18n="stat_admins"></span></div>' +
     "</div></div>" +
     '<div class="note" id="roleNote"></div>' +
+    '<div id="appExtra"></div>' +
     '<button class="btn secondary" id="logoutBtn" type="button" data-i18n="btn_logout"></button>' +
     '<div id="profileMsg" class="msg"></div>' +
     "</div>" +
@@ -245,6 +246,7 @@
       clearMsg($("authMsg"));
       clearMsg($("profileMsg"));
       applyLang();
+      document.dispatchEvent(new CustomEvent("ravon:lang", { detail: { lang: lang } }));
     });
   }
 
@@ -367,6 +369,7 @@
 
   function showAuth() {
     profileView = null;
+    document.dispatchEvent(new CustomEvent("ravon:signout"));
     $("profileScreen").classList.add("hidden");
     $("authScreen").classList.remove("hidden");
     setTab("login");
@@ -381,18 +384,32 @@
       });
   }
 
+  // Нақшро аввал бо функсияи сервер my_role мехонем, агар хато шавад, бо select
+  function getRole(userId) {
+    return db.rpc("my_role").then(function (r) {
+      if (!r.error) {
+        return { role: r.data || null, error: null };
+      }
+      return db.from("user_roles").select("role").eq("user_id", userId).maybeSingle().then(function (r2) {
+        return { role: r2.data ? r2.data.role : null, error: r2.error || r.error };
+      });
+    }).catch(function (err) {
+      return { role: null, error: err };
+    });
+  }
+
   function showProfile() {
     db.auth.getUser().then(function (res) {
       var user = res.data && res.data.user;
       if (!user) { showAuth(); return; }
 
       Promise.all([
-        db.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
+        getRole(user.id),
         db.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle()
       ]).then(function (results) {
-        var roleRow = results[0].data;
+        var roleInfo = results[0];
         var profile = results[1].data;
-        var role = roleRow ? roleRow.role : null;
+        var role = roleInfo.role;
 
         // Проверка: этот аккаунт должен принадлежать именно этому приложению
         if (role !== ROLE) {
@@ -405,7 +422,11 @@
                 "err"
               );
             } else {
-              showMsg($("authMsg"), t("err_no_role"), "err");
+              if (roleInfo.error) {
+                showMsg($("authMsg"), t("err_profile") + " (" + (roleInfo.error.message || roleInfo.error) + ")", "err");
+              } else {
+                showMsg($("authMsg"), t("err_no_role"), "err");
+              }
             }
           });
           return;
@@ -431,6 +452,9 @@
 
         $("authScreen").classList.add("hidden");
         $("profileScreen").classList.remove("hidden");
+        document.dispatchEvent(new CustomEvent("ravon:ready", {
+          detail: { db: db, user: user, role: role, profile: profile, lang: lang }
+        }));
       }).catch(function () {
         showAuth();
         showMsg($("authMsg"), t("err_profile"), "err");

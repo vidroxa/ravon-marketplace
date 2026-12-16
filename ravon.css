@@ -128,3 +128,17 @@ h2 { margin: 0 0 4px; font-size: 22px; color: var(--navy); }
   font-weight: 700;
 }
 .langs button.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.section-title { margin: 22px 0 8px; font-size: 17px; color: var(--navy); font-weight: 700; }
+.store-card { border: 1.5px solid #e1e6ef; border-radius: 14px; padding: 14px; margin-top: 12px; background: #fff; }
+.store-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--navy); }
+.store-card p { margin: 4px 0; font-size: 14px; word-break: break-word; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.badge.pending { background: #fff3cd; color: #7a5b00; }
+.badge.approved { background: #e9f7ef; color: var(--ok); }
+.badge.rejected, .badge.blocked { background: #fdecea; color: var(--err); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.btn-sm { flex: 1; min-width: 110px; padding: 11px; border: 0; border-radius: 10px; font-size: 14px; font-weight: 700; background: var(--navy); color: var(--white); }
+.btn-sm.ok { background: var(--ok); }
+.btn-sm.danger { background: var(--err); }
+textarea { width: 100%; padding: 14px; font-size: 16px; border: 1.5px solid #d5dbe6; border-radius: 12px; font-family: inherit; min-height: 80px; }
+textarea:focus { outline: none; border-color: var(--gold); }
