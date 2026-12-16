@@ -6,28 +6,16 @@
 <meta name="theme-color" content="#0B1F3A">
 <title>RAVON</title>
 <link rel="stylesheet" href="ravon.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header>
-  <div class="logo">RAV<span>O</span>N</div>
-  <div class="tagline">Маркетплейс магазинов, ресторанов и аптек</div>
-</header>
-<main>
-  <div class="apps">
-    <a class="app-link" href="customer.html">
-      <b>RAVON Покупатель</b>
-      <span>Заказывайте товары с доставкой</span>
-    </a>
-    <a class="app-link" href="seller.html">
-      <b>RAVON Продавец</b>
-      <span>Кабинет магазина, ресторана или аптеки</span>
-    </a>
-    <a class="app-link" href="courier.html">
-      <b>RAVON Курьер</b>
-      <span>Доставка заказов покупателям</span>
-    </a>
-  </div>
-  <div class="small-link"><a href="admin.html">Вход для администратора</a></div>
-</main>
+<div id="app"></div>
+<script>
+  window.RAVON_APP = {
+    role: "customer",
+    signup: true
+  };
+</script>
+<script src="ravon.js"></script>
 </body>
 </html>

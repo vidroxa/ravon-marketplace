@@ -117,3 +117,14 @@ h2 { margin: 0 0 4px; font-size: 22px; color: var(--navy); }
 .app-link span { font-size: 13px; color: var(--muted); }
 .small-link { text-align: center; margin-top: 20px; font-size: 13px; }
 .small-link a { color: var(--muted); }
+.langs { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
+.langs button {
+  border: 1px solid rgba(255, 255, 255, .35);
+  background: transparent;
+  color: var(--white);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.langs button.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
